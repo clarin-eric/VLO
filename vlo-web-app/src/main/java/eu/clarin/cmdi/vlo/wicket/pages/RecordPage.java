@@ -499,7 +499,10 @@ public class RecordPage extends VloBasePage<SolrDocument> implements HistoryApiA
     }
 
     private CopyPageLinkPanel createPermalink(String id, final WebMarkupContainer topNavigation) {
-        return new CopyPageLinkPanel(id, new PermaLinkModel(getPageClass(), selectionModel, getModel()), getTitleModel()) {
+        return new CopyPageLinkPanel(id,
+                new PermaLinkModel(getPageClass(), null, getModel()),
+                new PermaLinkModel(getPageClass(), selectionModel, getModel()),
+                getTitleModel()) {
 
             @Override
             protected void onChange(Optional<AjaxRequestTarget> target) {

@@ -53,6 +53,19 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                                         </span>
                                     </div>
                                 </div>
+                                <div wicket:id="withQuery">
+                                    <p>
+                                        <wicket:message key="shareUrlWithQueryText">[Use this URL instead to include your search query and selection.]</wicket:message>
+                                    </p>
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <input wicket:id="urlWithQueryInputField" id="pageUrlWithQueryInputField" type="text" class="form-control" readonly="readonly" />
+                                            <span class="input-group-btn js-only">
+                                                <button class="btn btn-default clipboard" data-clipboard-target="#pageUrlWithQueryInputField" type="button" title="Copy to clipboard"><i class="fa fa-copy"></i></button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
                                 <p id="bookmarkDragInstruction" style="display: none; color: red;">
                                     Right click or drag the bookmark icon <i class="fa fa-bookmark" aria-hidden="true"></i> to your bookmarks area to create a bookmark!
                                 </p>
