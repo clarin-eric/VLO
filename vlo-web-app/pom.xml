@@ -131,7 +131,7 @@
             <artifactId>spring-boot-starter</artifactId>
             <version>${spring.boot.version}</version>
             <exclusions>
-                <!-- Logback; the web app logs through Log4j2 -->
+                <!-- we log through Log4j2; spring boot pulls logback -->
                 <exclusion>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-starter-logging</artifactId>
@@ -139,7 +139,6 @@
             </exclusions>
         </dependency>
         <dependency>
-            <!-- Embedded Tomcat for 'java -jar' -->
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-tomcat</artifactId>
             <version>${spring.boot.version}</version>
@@ -426,7 +425,6 @@
                 </configuration>
             </plugin>
             <plugin>
-                <!-- makes the war executable with 'java -jar' -->
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${spring.boot.version}</version>

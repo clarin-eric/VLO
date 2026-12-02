@@ -33,9 +33,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 
-/**
- * Starts the VLO web application with Tomcat
- */
 @SpringBootConfiguration
 @EnableAutoConfiguration
 @Import(VloSpringConfig.class)
@@ -62,7 +59,7 @@ public class VloWebApplication extends SpringBootServletInitializer {
     }
 
     /**
-     * Sets client-side (or proxy-side) caching headers on static content
+     * Sets client-side caching headers on static content
      */
     @Bean
     public FilterRegistrationBean<ExpiresFilter> expiresFilter() {
