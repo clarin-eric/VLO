@@ -43,7 +43,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                             </a>
                             <div class="dropdown-menu dropdown-menu-end share-page-link-controls">
                                 <p>
-                                    <wicket:message key="shareUrlText">[The following URL can be used to share this page. Click the icon to copy the address to the clipboard.]</wicket:message>
+                                    <wicket:message key="shareUrlText">[Link to this page:]</wicket:message>
                                 </p>
                                 <div class="form-group">
                                     <div class="input-group">
@@ -51,6 +51,19 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                                         <span class="input-group-btn js-only">
                                             <button class="btn btn-default clipboard" data-clipboard-target="#pageUrlInputField" type="button" title="Copy to clipboard"><i class="fa fa-copy"></i></button>
                                         </span>
+                                    </div>
+                                </div>
+                                <div wicket:id="withQuery">
+                                    <p>
+                                        <wicket:message key="shareUrlWithQueryText">[Link to this page including active query and selections:]</wicket:message>
+                                    </p>
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <input wicket:id="urlWithQueryInputField" id="pageUrlWithQueryInputField" type="text" class="form-control" readonly="readonly" />
+                                            <span class="input-group-btn js-only">
+                                                <button class="btn btn-default clipboard" data-clipboard-target="#pageUrlWithQueryInputField" type="button" title="Copy to clipboard"><i class="fa fa-copy"></i></button>
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                                 <p id="bookmarkDragInstruction" style="display: none; color: red;">

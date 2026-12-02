@@ -47,26 +47,51 @@ public class CopyPageLinkPanel extends Panel {
     private VloConfig vloConfig;
 
     private final IModel<String> linkModel;
+    private final IModel<String> linkWithQueryModel;
     private final IModel<String> pageTitleModel;
 
     public CopyPageLinkPanel(String id, final IModel<String> linkModel, final IModel<String> pageTitleModel) {
+        this(id, linkModel, null, pageTitleModel);
+    }
+
+    /**
+     * @param linkWithQueryModel optional extra link that includes the
+     * search query and selection
+     */
+    public CopyPageLinkPanel(String id, final IModel<String> linkModel, final IModel<String> linkWithQueryModel, final IModel<String> pageTitleModel) {
         super(id);
         this.linkModel = linkModel;
+        this.linkWithQueryModel = linkWithQueryModel;
         this.pageTitleModel = pageTitleModel != null ? pageTitleModel : new Model<>(null);
 
         final IModel<Boolean> dropDownForcedOpen = Model.of(false);
 
-        add(new WebMarkupContainer("dropDown")
-                .add(new Link("dropDownButton") {
-                    @Override
-                    public void onClick() {
-                        dropDownForcedOpen.setObject(!dropDownForcedOpen.getObject());
-                    }
+        final TextField<String> withoutQuery = new TextField<>("urlInputField", linkModel);
+        final WebMarkupContainer withQuery = new WebMarkupContainer("withQuery") {
+            @Override
+            protected void onConfigure() {
+                super.onConfigure();
+                // offer the extra link only if it differs from the main no-query one
+                setVisible(linkWithQueryModel != null
+                        && linkWithQueryModel.getObject() != null
+                        && !linkWithQueryModel.getObject().equals(linkModel.getObject()));
+            }
+        };
+        final IModel<String> withQueryFieldModel = linkWithQueryModel != null ? linkWithQueryModel : new Model<>();
+        withQuery.add(new TextField<>("urlWithQueryInputField", withQueryFieldModel));
 
-                })
-                .add(new TextField<>("urlInputField", linkModel))
-                .add(new AttributeAppender("class", new BooleanOptionsModel<String>(dropDownForcedOpen, Model.of("open"), Model.of("")), " "))
-        );
+        final WebMarkupContainer shareMenu = new WebMarkupContainer("dropDown");
+        shareMenu.add(new Link("dropDownButton") {
+            @Override
+            public void onClick() {
+                dropDownForcedOpen.setObject(!dropDownForcedOpen.getObject());
+            }
+
+        });
+        shareMenu.add(withoutQuery);
+        shareMenu.add(withQuery);
+        shareMenu.add(new AttributeAppender("class", new BooleanOptionsModel<String>(dropDownForcedOpen, Model.of("open"), Model.of("")), " "));
+        add(shareMenu);
 
         // feedback link
         add(new Link("feedback") {
@@ -94,6 +119,9 @@ public class CopyPageLinkPanel extends Panel {
         super.detachModels();
         if (linkModel != null) {
             linkModel.detach();
+        }
+        if (linkWithQueryModel != null) {
+            linkWithQueryModel.detach();
         }
         if (pageTitleModel != null) {
             pageTitleModel.detach();
