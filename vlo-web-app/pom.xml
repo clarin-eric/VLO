@@ -22,8 +22,9 @@
         <bootstrap.webjar.dir>${bootstrap.unpack.dir}/META-INF/resources/webjars/bootstrap/${bootstrap.version}</bootstrap.webjar.dir>
         <jersey.version>3.1.12</jersey.version>
         
-        <!-- selects the appender for the log4j root logger -->
-        <log4j.appender>File</log4j.appender>
+        <!-- where the web app logs: file only by default, console only in development -->
+        <vlo.logging.console.threshold>OFF</vlo.logging.console.threshold>
+        <vlo.logging.file.threshold>TRACE</vlo.logging.file.threshold>
         <vlo.logging.level>INFO</vlo.logging.level>
     </properties>
     <dependencies>
@@ -130,25 +131,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
             <version>${spring.boot.version}</version>
-            <exclusions>
-                <!-- we log through Log4j2; spring boot pulls logback -->
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-logging</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-tomcat</artifactId>
             <version>${spring.boot.version}</version>
             <scope>provided</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-logging</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <dependency>
@@ -266,19 +254,6 @@
             <version>3.3.0</version>
         </dependency>
 
-        <!-- LOGGING DEPENDENCIES - LOG4J -->
-        <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-slf4j2-impl</artifactId>
-            <version>${log4j2.version}</version>
-        </dependency>
-        
-        <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-core</artifactId>
-            <version>${log4j2.version}</version>
-        </dependency>
-        
         <!-- Needed for wicket jquery -->
         <dependency>
             <groupId>jakarta.xml.bind</groupId>
@@ -305,27 +280,6 @@
             <version>${solr.version}</version>
             <scope>test</scope>
             <type>jar</type>
-        </dependency>
-        
-        <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-web</artifactId>
-            <version>${log4j2.version}</version>
-            <scope>test</scope>
-        </dependency>
-        
-        <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-1.2-api</artifactId>
-            <version>${log4j2.version}</version>
-            <scope>test</scope>
-        </dependency>
-        
-        <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-slf4j-impl</artifactId>
-            <version>${log4j2.version}</version>
-            <scope>test</scope>
         </dependency>
         
         <dependency>
@@ -579,6 +533,11 @@
                 <configuration>
                     <!-- Allow JUnit to access the test classes -->
                     <argLine>--add-opens java.base/java.lang=ALL-UNNAMED</argLine>
+                    <!-- the Solr test framework requires Log4j2 as the logging backend -->
+                    <classpathDependencyExcludes>
+                        <classpathDependencyExclude>ch.qos.logback:logback-classic</classpathDependencyExclude>
+                        <classpathDependencyExclude>org.apache.logging.log4j:log4j-to-slf4j</classpathDependencyExclude>
+                    </classpathDependencyExcludes>
                 </configuration>
             </plugin>
             
@@ -607,8 +566,8 @@
         <profile>
             <id>development</id>
             <properties>
-                <!-- selects the appender for the log4j root logger -->
-                <log4j.appender>Console</log4j.appender>
+                <vlo.logging.console.threshold>TRACE</vlo.logging.console.threshold>
+                <vlo.logging.file.threshold>OFF</vlo.logging.file.threshold>
                 <vlo.logging.level>DEBUG</vlo.logging.level>
             </properties>
         </profile>
