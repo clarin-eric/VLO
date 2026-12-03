@@ -27,10 +27,16 @@
     <fieldType name="tdoubles" class="solr.DoublePointField" positionIncrementGap="0" multiValued="true"/>
     <fieldType name="textSuggest" class="solr.TextField" positionIncrementGap="100">
         <analyzer>
-            <tokenizer class="solr.WhitespaceTokenizerFactory" rule="java"/>
-            <!-- strip leading/trailing punctuation: (negations of unicode letters and numbers)-->
-            <filter class="solr.PatternReplaceFilterFactory" pattern="^[^\p{L}\p{N}]+" replacement=""/>
-            <filter class="solr.PatternReplaceFilterFactory" pattern="[^\p{L}\p{N}]+$" replacement=""/>
+            <charFilter class="solr.HTMLStripCharFilterFactory"/>
+            <!-- remove importer added items, e.g. {code:eng} -->
+            <charFilter class="solr.PatternReplaceCharFilterFactory" pattern="\{[a-z]+:[A-Za-z0-9-]{1,20}\}" replacement=" "/>
+            <!-- remove links -->
+            <charFilter class="solr.PatternReplaceCharFilterFactory" pattern="(https?://|www\.)\S+" replacement=" "/>
+            <!-- normalize apostrophes -->
+            <charFilter class="solr.PatternReplaceCharFilterFactory" pattern="[‘’]" replacement="'"/>
+            <!-- match words defined as: letters, marks and digits, optionally joined by - . : ' _ -->
+            <tokenizer class="solr.PatternTokenizerFactory" group="0" pattern="[\p{L}\p{M}\p{N}]+(?:[-.:'_][\p{L}\p{M}\p{N}]+)*"/>
+            <filter class="solr.LengthFilterFactory" min="1" max="100"/>
             <filter class="solr.LowerCaseFilterFactory"/>
         </analyzer>
     </fieldType>
