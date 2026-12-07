@@ -55,4 +55,9 @@ public class SimpleSearchPage extends FacetedSearchPage {
         }
     }
 
+    @Override
+    protected boolean isIndexable() {
+        return true;
+    }
+
 }
