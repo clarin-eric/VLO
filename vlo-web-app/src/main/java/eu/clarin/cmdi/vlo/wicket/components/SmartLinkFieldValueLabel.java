@@ -16,6 +16,9 @@
  */
 package eu.clarin.cmdi.vlo.wicket.components;
 
+import eu.clarin.cmdi.vlo.FieldKey;
+import eu.clarin.cmdi.vlo.VloHtmlSanitizer;
+import eu.clarin.cmdi.vlo.config.FieldNameService;
 import org.apache.wicket.extensions.markup.html.basic.DefaultLinkParser;
 import org.apache.wicket.extensions.markup.html.basic.ILinkParser;
 import org.apache.wicket.extensions.markup.html.basic.LinkParser;
@@ -23,6 +26,8 @@ import org.apache.wicket.extensions.markup.html.basic.SmartLinkLabel;
 import org.apache.wicket.markup.ComponentTag;
 import org.apache.wicket.markup.MarkupStream;
 import org.apache.wicket.model.IModel;
+import org.apache.wicket.spring.injection.annot.SpringBean;
+import org.apache.wicket.util.string.Strings;
 
 import org.apache.wicket.extensions.markup.html.basic.ILinkRenderStrategy;
 
@@ -42,6 +47,9 @@ public class SmartLinkFieldValueLabel extends FieldValueLabel {
      */
     public static final String URL_PATTERN = "\\b(?:(?:https?):\\/\\/)(\\([-a-zA-Z0-9+&@#/%=~_|$?!:,.]*\\)|[-a-zA-Z0-9+&@#/%=~_|$?!:,.])*(\\([-a-zA-Z0-9+&@#/%=~_|$?!:,.]*\\)|[a-zA-Z0-9+&@#/%=~_|$])";
 
+    @SpringBean
+    private FieldNameService fieldNameService;
+
     public SmartLinkFieldValueLabel(String id, IModel<?> model, IModel<String> fieldModel) {
         super(id, model, fieldModel);
     }
@@ -51,8 +59,13 @@ public class SmartLinkFieldValueLabel extends FieldValueLabel {
      */
     @Override
     public void onComponentTagBody(final MarkupStream markupStream, final ComponentTag openTag) {
-        replaceComponentTagBody(markupStream, openTag,
-                getSmartLink(getDefaultModelObjectAsString()));
+        final String text = getDefaultModelObjectAsString();
+        // unescape, santize and render
+        final String value = Strings.unescapeMarkup(text).toString();
+        final boolean htmlDescription = fieldNameService.getFieldName(FieldKey.DESCRIPTION).equals(getFieldName())
+                && VloHtmlSanitizer.hasMarkup(value);
+        final var body = htmlDescription ? VloHtmlSanitizer.toSafeHtml(value) : getSmartLink(text);
+        replaceComponentTagBody(markupStream, openTag, body);
     }
 
     /**

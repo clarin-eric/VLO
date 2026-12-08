@@ -72,6 +72,10 @@ public class FieldValueLabel extends Label {
         return super.getConverter(type);
     }
 
+    protected String getFieldName() {
+        return fieldModel.getObject();
+    }
+
     @Override
     public void detachModels() {
         super.detachModels();

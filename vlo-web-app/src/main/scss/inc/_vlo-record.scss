@@ -98,10 +98,10 @@ h1#recordtitle {
         }
 
         .attributeValue {
-            ul {
+            > ul.attributeValues {
                 padding: 0;
                 margin: 0;
-                li {
+                > li {
                     list-style: none;
                     border-bottom: 1px solid #ccc;
                     padding: 2px 0px;
@@ -110,6 +110,10 @@ h1#recordtitle {
                         border-bottom: none;
                     }
                 }
+            }
+
+            p:last-child {
+                margin-bottom: 0;
             }
         }
     }
