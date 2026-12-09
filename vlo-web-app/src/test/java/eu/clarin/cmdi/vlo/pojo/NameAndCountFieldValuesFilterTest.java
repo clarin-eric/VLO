@@ -62,6 +62,47 @@ public class NameAndCountFieldValuesFilterTest {
 
         filter.setName("values");
         assertFalse(filter.matches(count, null), "Complete match");
+
+        filter.setName("VAL");
+        assertTrue(filter.matches(count, null), "Upper case");
+    }
+
+    @Test
+    public void testMatchesNameWithoutAccents() {
+        count.setName("Eberhard Karls Universität Tübingen");
+
+        filter.setName("Tubingen");
+        assertTrue(filter.matches(count, null), "Without umlaut");
+
+        filter.setName("TÜBINGEN");
+        assertTrue(filter.matches(count, null), "Upper case umlaut");
+
+        filter.setName("Tuebingen");
+        assertFalse(filter.matches(count, null), "Umlaut written as 'ue' is not supported");
+
+        count.setName("Tubingen");
+        filter.setName("Tübingen");
+        assertTrue(filter.matches(count, null), "Accent in the filter only");
+
+        count.setName("Magyar Nemzeti Szövegtár");
+        filter.setName("szovegtar");
+        assertTrue(filter.matches(count, null), "Hungarian");
+
+        count.setName("Uniwersytet Łódzki");
+        filter.setName("lodz");
+        assertTrue(filter.matches(count, null), "Letters without a separate accent");
+
+        count.setName("Miðeind ehf.");
+        filter.setName("mideind");
+        assertTrue(filter.matches(count, null), "Icelandic eth");
+
+        count.setName("Ελληνικός Κόσμος");
+        filter.setName("ΚΟΣ");
+        assertTrue(filter.matches(count, null), "Greek sigma at the end of the filter");
+
+        count.setName("Йошкар-Ола");
+        filter.setName("Иошкар");
+        assertFalse(filter.matches(count, null), "Cyrillic й is a separate letter");
     }
 
     /**
@@ -114,6 +155,17 @@ public class NameAndCountFieldValuesFilterTest {
         assertTrue(filter.matches(count, null), "Any character for non-empty string");
         count.setName("");
         assertFalse(filter.matches(count, null), "Any character for empty string");
+    }
+
+    @Test
+    public void testMatchesCharacterWithAccent() {
+        count.setName("Österreichische Akademie der Wissenschaften");
+
+        filter.setFirstCharacter('O');
+        assertTrue(filter.matches(count, null));
+
+        filter.setFirstCharacter('A');
+        assertFalse(filter.matches(count, null));
     }
 
     /**
