@@ -61,6 +61,7 @@ import org.apache.wicket.core.util.string.JavaScriptUtils;
 import org.apache.wicket.extensions.ajax.markup.html.IndicatingAjaxFallbackLink;
 import org.apache.wicket.markup.head.IHeaderResponse;
 import org.apache.wicket.markup.head.JavaScriptHeaderItem;
+import org.apache.wicket.markup.head.MetaDataHeaderItem;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.panel.Panel;
@@ -515,6 +516,17 @@ public class FacetedSearchPage extends VloBasePage<QueryFacetsSelection> impleme
         response.render(JavaScriptHeaderItem.forReference(javaScriptResources.getBootstrapTour()).setDefer(true));
         response.render(JavaScriptHeaderItem.forReference(new JavaScriptResourceReference(FacetedSearchPage.class, "vlo-tour.js")).setDefer(true));
         response.render(JavaScriptHeaderItem.forScript("$(document).ready(function(){initTourSearchPage();});", "initTourSearchPage"));
+        if (!isIndexable()) {
+            // don't index search results or follow their links; crawlers should use the sitemap and record pages
+            response.render(MetaDataHeaderItem.forMetaTag("robots", "noindex, nofollow"));
+        }
+    }
+
+    /**
+     * @return whether search engines may index this page and follow its links
+     */
+    protected boolean isIndexable() {
+        return false;
     }
 
     private static class DataCatalog extends JsonLdModel.JsonLdObject {

@@ -80,6 +80,7 @@ public class TestFacetedSearchPage extends AbstractWicketTest {
 
         //assert rendered page class
         getTester().assertRenderedPage(FacetedSearchPage.class);
+        getTester().assertContains("<meta name=\"robots\" content=\"noindex, nofollow\"");
     }
 
     /**
