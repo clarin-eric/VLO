@@ -50,9 +50,9 @@ public class SearchResultItemCollapsedPanel extends Panel {
         final StringResourceModel noDescriptionModel = new StringResourceModel("searchresult.nodescription", this);
 
         // description, truncated if too long
-        add(new SolrFieldLabel("description", documentModel, fieldNameService.getFieldName(FieldKey.DESCRIPTION), noDescriptionModel, MAX_DESCRIPTION_LENGTH, LONG_DESCRIPTION_TRUNCATE_POINT));
+        add(new SolrFieldLabel("description", documentModel, fieldNameService.getFieldName(FieldKey.DESCRIPTION), noDescriptionModel, MAX_DESCRIPTION_LENGTH, LONG_DESCRIPTION_TRUNCATE_POINT).renderSafeHtml());
         // extra short description for smaller devices
-        add(new SolrFieldLabel("description-shorter", documentModel, fieldNameService.getFieldName(FieldKey.DESCRIPTION), noDescriptionModel, MAX_DESCRIPTION_LENGTH_SHORTER, LONG_DESCRIPTION_TRUNCATE_POINT_SHORTER));
+        add(new SolrFieldLabel("description-shorter", documentModel, fieldNameService.getFieldName(FieldKey.DESCRIPTION), noDescriptionModel, MAX_DESCRIPTION_LENGTH_SHORTER, LONG_DESCRIPTION_TRUNCATE_POINT_SHORTER).renderSafeHtml());
         
         // add Languages Labels
         add(new LanguagesLabelsPanel("languagesList", documentModel, languageExpansionStateModel));

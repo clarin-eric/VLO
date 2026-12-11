@@ -69,6 +69,15 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
     }
 }
 
+// div class for descriptions
+.searchresultdescription {
+    margin-bottom: 1rem;
+
+    p:last-child, ul:last-child, ol:last-child {
+        margin-bottom: 0;
+    }
+}
+
 .search-results-header {
     // grey band; BS5's navbar supplies neither the background nor the height
     background-color: clarin-theme.$navbar-default-bg;

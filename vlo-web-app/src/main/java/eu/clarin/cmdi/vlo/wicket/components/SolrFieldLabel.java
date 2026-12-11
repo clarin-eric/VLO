@@ -16,6 +16,7 @@
  */
 package eu.clarin.cmdi.vlo.wicket.components;
 
+import eu.clarin.cmdi.vlo.VloHtmlSanitizer;
 import eu.clarin.cmdi.vlo.wicket.model.NullFallbackModel;
 import eu.clarin.cmdi.vlo.wicket.model.SolrFieldStringModel;
 import eu.clarin.cmdi.vlo.wicket.model.TruncatingStringModel;
@@ -87,6 +88,19 @@ public class SolrFieldLabel extends Label {
         super(id, new NullFallbackModel<>(
                 new TruncatingStringModel(
                         new SolrFieldStringModel(documentModel, fieldName, forceSingleValue), maxLength, truncatePoint), nullFallback));
+    }
+
+    /**
+     * Renders HTML in the value, keeping only the markup allowed by
+     * {@link VloHtmlSanitizer}
+     *
+     * @return this label
+     */
+    @SuppressWarnings("unchecked")
+    public SolrFieldLabel renderSafeHtml() {
+        setDefaultModel(((IModel<String>) getDefaultModel()).map(VloHtmlSanitizer::toSafeHtml));
+        setEscapeModelStrings(false);
+        return this;
     }
 
 }

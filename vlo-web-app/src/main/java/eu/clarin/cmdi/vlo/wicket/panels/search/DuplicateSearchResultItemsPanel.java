@@ -18,6 +18,7 @@ package eu.clarin.cmdi.vlo.wicket.panels.search;
 
 import de.agilecoders.wicket.core.markup.html.bootstrap.navigation.ajax.BootstrapAjaxPagingNavigator;
 import eu.clarin.cmdi.vlo.FieldKey;
+import eu.clarin.cmdi.vlo.VloHtmlSanitizer;
 import eu.clarin.cmdi.vlo.config.FieldNameService;
 import eu.clarin.cmdi.vlo.pojo.ExpansionState;
 import eu.clarin.cmdi.vlo.pojo.QueryFacetsSelection;
@@ -126,7 +127,8 @@ public class DuplicateSearchResultItemsPanel extends GenericPanel<SolrDocumentEx
                 item
                         .add(new RecordPageLink("duplicateItemLink", item.getModel(), new SearchContextModel(selectionModel))
                                 .add(new SingleValueSolrFieldLabel("duplicateItemName", item.getModel(), fieldNameService.getFieldName(FieldKey.NAME), new StringResourceModel("searchpage.unnamedrecord", this))))
-                        .add(new Label("duplicateItemDescription", descriptionModel)
+                        .add(new Label("duplicateItemDescription", descriptionModel.map(VloHtmlSanitizer::toSafeHtml))
+                                .setEscapeModelStrings(false)
                                 .add(new InvisibleIfNullBehaviour<>(descriptionModel)));
             }
 

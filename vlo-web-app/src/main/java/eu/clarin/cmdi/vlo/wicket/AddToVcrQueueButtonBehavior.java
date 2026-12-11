@@ -17,6 +17,7 @@
 package eu.clarin.cmdi.vlo.wicket;
 
 import eu.clarin.cmdi.vlo.FieldKey;
+import eu.clarin.cmdi.vlo.VloHtmlSanitizer;
 import eu.clarin.cmdi.vlo.VloWicketApplication;
 import eu.clarin.cmdi.vlo.config.FieldNameService;
 import eu.clarin.cmdi.vlo.config.VloConfig;
@@ -57,7 +58,8 @@ public class AddToVcrQueueButtonBehavior extends Behavior {
                         new SolrFieldStringModel(documentModel, fieldNameService.getFieldName(FieldKey.NAME)),
                         new StringResourceModel("searchpage.unnamedrecord", component))))
                 .add(new AttributeModifier("data-vcr-description", new TruncatingStringModel(
-                        new SolrFieldStringModel(documentModel, fieldNameService.getFieldName(FieldKey.DESCRIPTION)),
+                        new SolrFieldStringModel(documentModel, fieldNameService.getFieldName(FieldKey.DESCRIPTION))
+                                .map(VloHtmlSanitizer::toPlainText),
                         1000,
                         990)))
                 .add(BooleanVisibilityBehavior.visibleOnTrue(() -> vcrSubmissionEnabled));

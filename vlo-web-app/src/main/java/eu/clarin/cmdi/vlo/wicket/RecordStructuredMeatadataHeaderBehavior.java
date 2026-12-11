@@ -21,6 +21,7 @@ import com.google.common.collect.ImmutableList;
 import eu.clarin.cmdi.vlo.FieldKey;
 import eu.clarin.cmdi.vlo.PIDUtils;
 import eu.clarin.cmdi.vlo.ResourceInfo;
+import eu.clarin.cmdi.vlo.VloHtmlSanitizer;
 import eu.clarin.cmdi.vlo.VloWicketApplication;
 import eu.clarin.cmdi.vlo.config.DataSetStructuredData;
 import eu.clarin.cmdi.vlo.config.DataSetStructuredDataFilter;
@@ -220,13 +221,14 @@ public class RecordStructuredMeatadataHeaderBehavior extends JsonLdHeaderBehavio
      * Ensures value validity for description; if necessary transforms the
      * string to meet string length requirements
      *
-     * @param description
+     * @param value
      * @return
      */
-    private static String fixDescriptionLength(String description) {
-        if (description == null) {
+    private static String fixDescriptionLength(String value) {
+        if (value == null) {
             return null;
         } else {
+            final String description = VloHtmlSanitizer.toPlainText(value);
             if (description.length() < DESCRIPTION_MIN_LENGTH) {
                 // Too short: repeat until long enough
                 final StringBuilder longerDescriptionBuilder = new StringBuilder(description);

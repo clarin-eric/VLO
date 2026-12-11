@@ -33,7 +33,6 @@ import org.apache.wicket.spring.injection.annot.SpringBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import eu.clarin.cmdi.vlo.FieldKey;
-import eu.clarin.cmdi.vlo.wicket.components.SingleValueSolrFieldLabel;
 
 /**
  *
@@ -77,7 +76,7 @@ public class SimilarDocumentsPanel extends GenericPanel<SolrDocument> {
                         .add(new RecordPageLink("record", item.getModel())
                                 .add(new SolrFieldLabel("name", item.getModel(), fieldNameService.getFieldName(FieldKey.NAME), "Unnamed record", MAX_TITLE_LENGTH, LONG_TITLE_TRUNCATE_POINT, true))
                         )
-                        .add(new SolrFieldLabel("description", item.getModel(), fieldNameService.getFieldName(FieldKey.DESCRIPTION), "No description", MAX_DESCRIPTION_LENGTH, LONG_DESCRIPTION_TRUNCATE_POINT, true));
+                        .add(new SolrFieldLabel("description", item.getModel(), fieldNameService.getFieldName(FieldKey.DESCRIPTION), "No description", MAX_DESCRIPTION_LENGTH, LONG_DESCRIPTION_TRUNCATE_POINT, true).renderSafeHtml());
             }
         });
     }
