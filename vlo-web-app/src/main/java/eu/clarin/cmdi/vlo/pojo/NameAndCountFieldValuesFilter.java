@@ -18,6 +18,8 @@ package eu.clarin.cmdi.vlo.pojo;
 
 import eu.clarin.cmdi.vlo.wicket.provider.FacetFieldValuesProvider;
 import java.io.Serializable;
+import java.text.Normalizer;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import org.apache.solr.client.solrj.response.FacetField.Count;
 import org.apache.wicket.util.convert.IConverter;
@@ -33,9 +35,12 @@ public class NameAndCountFieldValuesFilter implements FieldValuesFilter, Seriali
     public static final char ANY_CHARACTER_SYMBOL = '*';
     public static final char NON_ALPHABETICAL_CHARACTER_SYMBOL = '?';
 
+    // accents on Latin and Greek letters; other scripts like Cyrillic marks can make a different letter (й)
+    private static final Pattern ACCENTS = Pattern.compile("(?<=[\\p{IsLatin}\\p{IsGreek}])\\p{M}+");
+
     private String name;
     private Character firstCharacter;
-    private Pattern namePattern;
+    private String foldedName;
     private Integer minimalOccurence;
 
     public String getName() {
@@ -44,11 +49,12 @@ public class NameAndCountFieldValuesFilter implements FieldValuesFilter, Seriali
 
     /**
      *
-     * @param name string that matches should <em>contain</em>
+     * @param name string that matches should <em>contain</em>, ignoring case
+     * and accents
      */
     public void setName(String name) {
         this.name = name;
-        this.namePattern = createNamePattern(name);
+        this.foldedName = (name == null) ? null : fold(name);
     }
 
     public Integer getMinimalOccurence() {
@@ -76,13 +82,13 @@ public class NameAndCountFieldValuesFilter implements FieldValuesFilter, Seriali
      * @param count count (name + count) to check
      * @param converter optional converter to apply to value before comparison
      * @return true IFF the {@link Count#getCount() } is more than {@link #getMinimalOccurence()
-     * } {@link Count#getName() } contains {@link #getName() } (case
-     * insensitive)
+     * } {@link Count#getName() } contains {@link #getName() } (case and
+     * accent insensitive)
      */
     @Override
     public boolean matches(Count count, IConverter<String> converter) {
         if (minimalOccurence == null || matchesOccurrences(count)) {
-            if (firstCharacter == null && namePattern == null) {
+            if (firstCharacter == null && foldedName == null) {
                 return true;
             } else {
                 // convert value if converter is provided
@@ -93,7 +99,7 @@ public class NameAndCountFieldValuesFilter implements FieldValuesFilter, Seriali
                     convertedValue = converter.convertToString(count.getName(), null);
                 }
                 if (firstCharacter == null || matchesFirstCharacter(convertedValue)) {
-                    return (namePattern == null || matchesName(convertedValue));
+                    return (foldedName == null || matchesName(convertedValue));
                 }
             }
         }
@@ -115,13 +121,13 @@ public class NameAndCountFieldValuesFilter implements FieldValuesFilter, Seriali
             if (firstCharacter.equals(NON_ALPHABETICAL_CHARACTER_SYMBOL)) {
                 return !Character.isAlphabetic(valueFirstChar);
             } else {
-                return Character.valueOf(Character.toUpperCase(firstCharacter)).equals(Character.toUpperCase(valueFirstChar));
+                return fold(value).startsWith(fold(firstCharacter.toString()));
             }
         }
     }
 
     private boolean matchesName(String value) {
-        return namePattern.matcher(value).find();
+        return fold(value).contains(foldedName);
     }
 
     @Override
@@ -129,13 +135,27 @@ public class NameAndCountFieldValuesFilter implements FieldValuesFilter, Seriali
         return (minimalOccurence == null || minimalOccurence == 0) && (name == null || name.isEmpty()) && firstCharacter == null;
     }
 
-    private Pattern createNamePattern(String name) {
-        if (name == null) {
-            return null;
-        } else {
-            // make a matching pattern for the name (case insensitive, not parsing RegEx syntax and supporting unicode)
-            return Pattern.compile(name, Pattern.LITERAL | Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        }
+    /**
+     * @param value value to fold
+     * @return lower case value without accents:
+     * "Tübingen" -> "tubingen", "Österreich" -> "osterreich"
+     */
+    static String fold(String value) {
+        final String decomposed = Normalizer.normalize(value, Normalizer.Form.NFD);
+        return ACCENTS.matcher(decomposed).replaceAll("")
+                .toLowerCase(Locale.ROOT)
+                // letters without a separate accent that are not covered by the NFD
+                .replace("œ", "oe")
+                .replace("ß", "ss")
+                .replace("ł", "l")
+                .replace("ø", "o")
+                .replace("æ", "ae")
+                .replace("đ", "d")
+                .replace("ð", "d")
+                .replace("ı", "i")
+                .replace("ſ", "s")
+                // Σ lower cases to σ, or to ς at the end of a word. Treat both as σ to match prefixes
+                .replace("ς", "σ");
     }
 
     @Override
