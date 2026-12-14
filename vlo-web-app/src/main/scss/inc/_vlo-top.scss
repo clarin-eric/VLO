@@ -66,6 +66,12 @@ $navbar-clarin-logo-width: $clarin-logo-ratio * $navbar-clarin-logo-height;
         display: block;
     }
 
+    // VLO icon before the title, text-high
+    .navbar-brand .brand-icon {
+        height: clarin-theme.$line-height-computed;
+        vertical-align: top;
+    }
+
     //clarin logo above navbar
     .clarin-top {
         background-color: clarin-theme.$navbar-default-bg;
