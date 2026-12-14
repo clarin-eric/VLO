@@ -20,11 +20,10 @@ instructions (see below) in any case.
 
 2. Go to the 'war' directory.
 
-3. Run the `unpack-wars.sh` script in that directory
-  (OR execute the following steps manually:
-	- Unzip the vlo-web-app-#.##.war in a new 'vlo' directory
-	- Recursively assign ownership of the entire unpacked distribution to the
-	appropriate user, i.e. 'vlouser' on catalog.clarin.eu)
+3. The vlo-web-app-#.##.war in that directory includes an embedded Tomcat and is
+started directly with `java -jar` (see the 4.16.x instructions below); it no longer
+needs to be unpacked. Recursively assign ownership of the entire unpacked distribution
+to the appropriate user, i.e. 'vlouser' on catalog.clarin.eu.
 
 4. In the 'config' directory, inspect VloConfig.xml and the data roots 
 configuration file that is included into this file by means of XInclude. It is
@@ -36,7 +35,7 @@ See the version specific upgrade instructions below to see whether any specific 
 require your attention at this point!
 
 5. Stop 
-	1) the Tomcat (or at least the VLO web app), and 
+	1) the VLO web app, and
 	2) the Solr server.
 	3) the Postgres server, if applicable (for exposure statistics)
 	4) the MariaDB server, if applicable (for link checking statistics)
@@ -74,13 +73,52 @@ which configures the location of the Solr data directory.
 	1) the Solr server, and
 	2) the Postgres server, if applicable
 	3) the MariaDB server, if applicable
-	4) the Tomcat server
+	4) the VLO web app
 	5) jmxtrans, if applicable
 
 10. If you want to run an import straight away (discuss this with the person responsible
 for the upgraded VLO instance), go to the `bin` directory and run the importer using the
 updated configuration file:
     `./vlo_solr_importer.sh -c ../config/VloConfig.xml`
+
+-------------------------------
+Upgrading from 4.15.x to 4.16.x
+-------------------------------
+
+* The web app now runs with an embedded Tomcat through Spring Boot instead of being
+deployed into a separate Tomcat server. Start it with:
+
+    java -Deu.carlin.cmdi.vlo.config.location=/path/to/VloConfig.xml \
+         -Dvlo.log.dir=/path/to/logs \
+         -jar vlo-web-app-#.##.war
+
+  It listens on port 8080 at the root path; change this with `--server.port=...`
+  and `--server.servlet.context-path=...`.
+
+* The parameters that were set in Tomcat's context.xml are now regular properties.
+They can be passed as `-D<name>=<value>` before `-jar`, as `--<name>=<value>` after
+the war, as environment variables (upper case, dots replaced by underscores, e.g.
+EU_CARLIN_CMDI_VLO_CONFIG_LOCATION), or collected in a properties file that is passed
+with `--spring.config.additional-location=file:/path/to/vlo-web.properties`. The names
+are unchanged:
+
+  - eu.carlin.cmdi.vlo.config.location        file path of the VloConfig.xml
+  - eu.carlin.cmdi.vlo.solr.serverUrl         overrides the Solr URL from VloConfig.xml
+  - eu.clarin.cmdi.vlo.snippets.bottom.file   file URL for bottom snippets content
+  - eu.clarin.cmdi.vlo.piwik.enableTracker, eu.clarin.cmdi.vlo.piwik.siteId,
+    eu.clarin.cmdi.vlo.piwik.host, eu.clarin.cmdi.vlo.piwik.domains
+
+* Logging: the web app writes to `${vlo.log.dir}/vlo.log` instead of previous
+old Tomcat's logs directory. Rotated logs are named like `vlo.log.2026-12-14.0.gz`.
+Log levels can be changed at runtime, e.g. `--logging.level.eu.clarin.cmdi.vlo=DEBUG`.
+
+* Behind a reverse proxy, set `server.forward-headers-strategy=native` so that the web
+app sees the original browser's IP address and https scheme instead of the proxy's
+(this replaces the RemoteIpValve in Tomcat's server.xml). Access logging can be
+enabled with the `server.tomcat.accesslog.*` properties.
+
+* The cargo:run Maven goal for local development has been removed; build with
+`mvn install` and run the war from vlo-web-app/target as described above.
 
 -------------------------------
 Upgrading from 4.12.x to 4.13.x

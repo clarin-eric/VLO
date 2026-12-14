@@ -1,6 +1,10 @@
 Bug fixes and new features
 --------------------------
 
+VLO 4.16.0 (January 2027)
+* Web app runs with an embedded Spring Boot Tomcat and is started with `java -jar`; configurations moved from Tomcat's style context.xml to spring boot properties
+	<https://github.com/clarin-eric/VLO/pull/469>
+
 VLO 4.15.0 (September 2026)
 * UI migrated from Bootstrap 3 to Bootstrap 5: stylesheets are compiled with Sass instead of LESS, Font Awesome was upgraded and Glyphicons removed
 	<https://github.com/clarin-eric/VLO/pull/433>
