@@ -31,7 +31,7 @@
             <!-- remove importer added items, e.g. {code:eng} -->
             <charFilter class="solr.PatternReplaceCharFilterFactory" pattern="\{[a-z]+:[A-Za-z0-9-]{1,20}\}" replacement=" "/>
             <!-- remove links -->
-            <charFilter class="solr.PatternReplaceCharFilterFactory" pattern="(https?://|www\.)\S+" replacement=" "/>
+            <charFilter class="solr.PatternReplaceCharFilterFactory" pattern="\b(?:(?:https?|s?ftp|mailto):|www\.)\S+" replacement=" "/>
             <!-- normalize apostrophes -->
             <charFilter class="solr.PatternReplaceCharFilterFactory" pattern="[‘’]" replacement="'"/>
             <!-- match words defined as: letters, marks and digits, optionally joined by - . : ' _ -->
