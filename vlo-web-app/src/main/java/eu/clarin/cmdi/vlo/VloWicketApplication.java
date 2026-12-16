@@ -18,6 +18,7 @@ import eu.clarin.cmdi.vlo.service.solr.SolrDocumentService;
 import eu.clarin.cmdi.vlo.wicket.FragmentEncodingMountedMapper;
 import eu.clarin.cmdi.vlo.wicket.FormatDateConverter;
 import eu.clarin.cmdi.vlo.wicket.RobotAwareWebResponse;
+import eu.clarin.cmdi.vlo.wicket.VloExceptionMapper;
 import eu.clarin.cmdi.vlo.wicket.historyapi.HistoryApiAjaxRequestTargetListener;
 import eu.clarin.cmdi.vlo.wicket.pages.AboutPage;
 import eu.clarin.cmdi.vlo.wicket.pages.AllFacetValuesPage;
@@ -62,6 +63,7 @@ import org.apache.wicket.protocol.http.WebApplication;
 import org.apache.wicket.protocol.http.servlet.ServletWebRequest;
 import org.apache.wicket.request.Request;
 import org.apache.wicket.request.Response;
+import org.apache.wicket.request.cycle.PageRequestHandlerTracker;
 import org.apache.wicket.request.http.WebRequest;
 import org.apache.wicket.request.http.WebResponse;
 import org.apache.wicket.request.resource.IResource;
@@ -177,6 +179,10 @@ public class VloWicketApplication extends WebApplication implements ApplicationC
 
         // add history API ajax request target listener for URL updates on Ajax request
         getAjaxRequestTargetListeners().add(new HistoryApiAjaxRequestTargetListener());
+
+        // re-render the page instead of an internal error for clicks in outdated copies of a page
+        getRequestCycleListeners().add(new PageRequestHandlerTracker());
+        setExceptionMapperProvider(VloExceptionMapper::new);
 
         // fixed session locale from configuration
         sessionLocale = Optional
